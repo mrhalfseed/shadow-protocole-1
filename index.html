@@ -24,7 +24,7 @@
 :root{color-scheme:dark;--bg:#07090c;--p1:#0f141b;--p2:#161d27;--line:#253244;--ink:#e9eef4;--mute:#97a5b6;--cy:#4fe3c8;--red:#ff3d4d;--gold:#ffc54d;--sb:env(safe-area-inset-bottom,0px);--stp:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{overscroll-behavior:none;margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 h1,h2,h3{font-family:'Chakra Petch',system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
@@ -489,6 +489,14 @@ body.inmenu .steps{margin:0 -20px 14px;padding:0 20px 4px}
 .pit b{display:block;font:700 22px Caveat,cursive;text-decoration:underline;text-decoration-thickness:1px;margin-bottom:2px}.pit p{margin:0 0 4px}.pit .tm u{text-decoration-color:#a01818}.pit .cutp{color:#a01818;font-size:21px}
 .pit.y{background:#fde68a}.pit.p{background:#fbc4d4}.pit.g{background:#c6efb4}.pit.b{background:#b9dcf9}
 .sk{display:flex;justify-content:space-between;gap:6px}.sk i{font-style:normal;letter-spacing:1px;color:#2b2620;white-space:nowrap}.sk s{text-decoration:none;opacity:.35}
+
+/* mobile paysage : écran du portable compact */
+@media (orientation:landscape) and (max-height:540px){body.inmenu #screen{padding:8px 14px 0}body.inmenu .nav{margin:12px -14px 0;padding:8px 14px 8px}body.inmenu .nav .btn{min-height:38px;font-size:14px}
+ body.inmenu .steps{margin:0 -14px 8px;padding:0 14px 2px}body.inmenu .steps button{min-height:30px;padding:4px 10px;font-size:12px}
+ body.inmenu #screen h1{font-size:24px}body.inmenu #screen .lead{font-size:13.5px;line-height:1.4;margin:6px 0 10px}body.inmenu .t2head{margin:6px 0 10px}body.inmenu .t2logo{font-size:30px}body.inmenu .t2sub{font-size:13px}body.inmenu .t2top{display:none}
+ body.inmenu .t2b{padding:9px 12px}body.inmenu .t2b .ic{width:32px;height:32px}body.inmenu .t2b b{font-size:15px}
+ .cover{height:64px}.snav{top:10px;width:36px;height:36px;font-size:24px;line-height:32px}.shead .big{width:72px;height:86px}.shead{margin-top:-30px}.sid{padding-top:30px}.sid b{font-size:20px}.srail .mini{width:36px;height:36px}}
+@media (orientation:portrait) and (max-width:480px){body.inmenu #screen{padding:12px 14px 0}body.inmenu .nav{margin:16px -14px 0;padding:10px 14px 10px}body.inmenu .steps{margin:0 -14px 10px;padding:0 14px 4px}}
 </style>
 </head>
 <body>
@@ -2211,8 +2219,11 @@ function padFlat(W){const H=W*1.32,[c,x]=mk(W,H),T=roomTex();x.fillStyle='#efe6c
  for(let i=0;i<11;i++){const cx=W*(.08+i*.084);x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(cx,W*.05,W*.018,0,7);x.fill()}return c}
 function drawSpiral(x,cx,top,wt){for(let i=0;i<11;i++){const px=cx-wt/2+wt*(.08+i*.084);x.strokeStyle='#bfc3c8';x.lineWidth=Math.max(1.5,wt*.012);x.beginPath();x.ellipse(px,top,wt*.016,wt*.035,0,Math.PI*.9,Math.PI*2.2);x.stroke()}}
 /* ---------- mise en page et peinture ---------- */
-function roomLayout(){const W=innerWidth,H=innerHeight,port=H>W;let lw,lh,ly;
- if(port){lw=W*.94;ly=H*.02;lh=H*.84-W*.06}else{lw=Math.min(W*.86,940,H*.8/.62);lh=Math.min(lw*.64,H*.78);ly=H*.035}
+let SAFE=null;function safeIns(){const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(d);const c=getComputedStyle(d);SAFE={t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0};d.remove();return SAFE}
+function roomLayout(){const W=innerWidth,H=innerHeight,port=H>W,sf=safeIns();let lw,lh,ly;
+ if(port){lw=W*.95-14;ly=Math.max(H*.015,sf.t+4);lh=H-ly-14-Math.max(H*.095,58)-sf.b}
+ else if(H<540){ly=Math.max(6,sf.t+4);lw=Math.min(W*.8,W-sf.l-sf.r-150);lh=H-ly-14-Math.max(30,H*.085)-sf.b}
+ else{lw=Math.min(W*.86,940,H*.8/.62);lh=Math.min(lw*.64,H*.78);ly=H*.035}
  const lx=(W-lw)/2,tt=ly+lh+14;const s=document.documentElement.style;
  [['--lw',lw],['--lh',lh],['--lx',lx],['--ly',ly],['--tt',tt]].forEach(([k,v])=>s.setProperty(k,Math.round(v)+'px'));RL={W,H,lw,lh,lx,ly,tt,port};return RL}
 function paintRoom(){const cv=$('#roomCv');if(!cv)return;const q=roomMode==='rqg',L=roomLayout(),{W,H}=L,dp=Math.min(2,devicePixelRatio||1);
