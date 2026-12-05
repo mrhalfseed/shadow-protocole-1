@@ -1,0 +1,10 @@
+SHADOW PROTOCOLE
+
+Jouer : le jeu doit être servi par un petit serveur web (les navigateurs bloquent les fichiers 3D ouverts en double-clic).
+  1. Ouvrez un terminal dans ce dossier.
+  2. Lancez :  python3 -m http.server 8080
+  3. Ouvrez  http://localhost:8080  dans Chrome, Edge ou Safari.
+
+Installer comme une application : une fois la page ouverte, utilisez « Installer Shadow Protocole »
+(icône dans la barre d'adresse sur Chrome/Edge, ou Partager > Sur l'écran d'accueil sur iPhone).
+Le jeu fonctionne ensuite hors ligne. Mettez-le en ligne (Netlify, GitHub Pages…) pour l'installer sur téléphone.
