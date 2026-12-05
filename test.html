@@ -991,7 +991,7 @@ const exitPt=e=>e.id==='front'?{x:21.9,y:29.9}:{x:e.x,y:e.y};
 function setPath(m,x,y){const p=bfs(m.x,m.y,x,y,planTile);if(!p)return false;p.push([x,y]);m.path=p;return true}
 function giveOrder(m,o){if(m.st==='out'||m.st==='down')return false;
  const n=tem(m.id)[2];if(!o.auto&&o.k!=='hide'&&o.k!=='stop'&&!(G.killedN>0)&&CAR.trust<35&&chance((35-CAR.trust)/180)){reply(m,pick3(['Pourquoi je t’obéirais ? Tout le monde sait comment tu traites tes équipes.','Non. Je fais ça à ma façon.','Démerde-toi, patron.']),.6);return false}
- if(!o.auto&&o.k!=='hide'&&o.k!=='stop'&&G.killedN>0&&chance(.12+.08*G.killedN)){reply(m,pick3(['Après ce que t’as fait… non.','T’as fait buter un des nôtres. Je réfléchis à deux fois avant de t’écouter.']),.6);return false}
+ if(!o.auto&&o.k!=='hide'&&o.k!=='stop'&&G.killedN>0&&!m.killOk&&chance((.12+.08*G.killedN)*(m.distrust?2:1)*(m.askKill?1.5:1))){reply(m,pick3(['Après ce que t’as fait… non.','T’as fait buter un des nôtres. Je réfléchis à deux fois avant de t’écouter.']),.6);return false}
  if(!o.auto&&o.k!=='hide'&&o.k!=='stop'&&n>=2&&(m.stress||0)>.7&&chance(((m.stress||0)-.6)*n*.45*(1.3-CAR.cha/100*.6))){reply(m,pick3(['Je peux pas, patron… pas maintenant, je tremble trop.','Non ! Non, j’y vais pas, c’est du suicide !']),.6);addStress(m,.03);return false}
  if(m.ord&&m.ord.k==='abuse'&&!o.auto)m.vCd=Math.max(m.vCd||0,20);
  m.wait=null;m.waitD=null;m.force=0;m.cover=false;m.laserOK=0;if(!o.auto)m.resume=null;m.work=null;m.ord=o;if(m.st==='hide')m.st='idle';
@@ -1210,7 +1210,7 @@ function killMate(m,t){if(t.dead||t.st==='out'){m.ord=null;return}m.ord=null;t.d
  G.killedN=(G.killedN||0)+1;G.fx.push({k:'tracer',x:m.x,y:m.y,x2:t.x,y2:t.y,t:0,life:.1,col:'#fff'});if(typeof gunSound==='function')gunSound(m.k==='snip'?.3:.8);if(m.k!=='snip')noiseAt(m.x,m.y,11);
  stressAll(.35,m);reply(m,'C’est fait. '+t.def.name+' ne touchera pas sa part.',.4);
  const w=crew.filter(o=>o!==m&&o.st!=='out'&&o.st!=='down').sort((a,b)=>dst(a.x,a.y,t.x,t.y)-dst(b.x,b.y,t.x,t.y))[0];
- if(w)later(2,()=>sms(w.id,pick3(['Patron… '+m.def.name+' vient d’abattre '+t.def.name+'. C’était toi ? Dis-moi que c’était pas toi.','On vient de perdre '+t.def.name+'. Une balle de '+m.def.name+'. Qui sera le suivant ?']),'warn'));
+ if(w)later(2,()=>{w.askKill={by:m,t};sms(w.id,pick3(['Patron… '+m.def.name+' vient d’abattre '+t.def.name+'. C’était toi ? Dis-moi que c’était pas toi.','On vient de perdre '+t.def.name+'. Une balle de '+m.def.name+'. Qui sera le suivant ?']),'ask')});
  sms('all',m.def.name+' a abattu '+t.def.name+'.','warn');checkEnd()}
 
 /* ================= LE PLAN MINUTÉ ================= */
@@ -2133,7 +2133,7 @@ try{initWorld()}catch(e){console.error(e);R3=null}
 let modelsDone=false;
 function launchExec(){if(modelsDone){startQG();return}toast('Chargement des personnages 3D…','save');modelsP.then(()=>startQG())}
 const modelsP=loadModels(p=>{const el=$('#ldp');if(el)el.textContent=p>=1?'':'Chargement des personnages 3D… '+Math.round(p*100)+' %'}).catch(()=>false).then(ok=>{modelsDone=true;const el=$('#ldp');if(el)el.textContent=ok?'':'Personnages simplifiés (modèles 3D indisponibles)'});
-if(location.hash==="#test")window.__T={get EXITS(){return EXITS},get alarm(){return G.alarm},carSet:o=>{Object.assign(CAR,o)},get CAR(){return CAR},orderKill:(a,b)=>orderKill(a,b),careerApply:e=>careerApply(e),endCalc:()=>endCalc(),loadMap,get TX(){return TX},get G(){return G},get S(){return S},crew:()=>crew,outs:()=>outs,guards:()=>guards,civs:()=>civs,swat:()=>swat,pallets:()=>pallets,doors:()=>doors,giveOrder,outsideOrder,raiseAlarm,startQG,go,endCalc,waitHours,startSiege,camsHackedNow,setMon,setDeskTab,feed:i=>{feedI=i},get phSel(){return phSel},sel:id=>{phSel=id;renderPhone(true)},setS:v=>{S=v},step:(n,d=.05)=>{for(let i=0;i<n;i++)updateQG(d)},get modelsDone(){return modelsDone},get glbOK(){return glbOK},finishQG};
+if(location.hash==="#test")window.__T={get EXITS(){return EXITS},killMate:(a,b)=>killMate(a,b),get alarm(){return G.alarm},carSet:o=>{Object.assign(CAR,o)},get CAR(){return CAR},orderKill:(a,b)=>orderKill(a,b),careerApply:e=>careerApply(e),endCalc:()=>endCalc(),loadMap,get TX(){return TX},get G(){return G},get S(){return S},crew:()=>crew,outs:()=>outs,guards:()=>guards,civs:()=>civs,swat:()=>swat,pallets:()=>pallets,doors:()=>doors,giveOrder,outsideOrder,raiseAlarm,startQG,go,endCalc,waitHours,startSiege,camsHackedNow,setMon,setDeskTab,feed:i=>{feedI=i},get phSel(){return phSel},sel:id=>{phSel=id;renderPhone(true)},setS:v=>{S=v},step:(n,d=.05)=>{for(let i=0;i<n;i++)updateQG(d)},get modelsDone(){return modelsDone},get glbOK(){return glbOK},finishQG};
 
 function gaugeH(n,v,col){return`<div class="cg"><span>${n}</span><i style="--v:${v/100};--g:${col}"></i><b>${v}</b><small>${carLbl(v)}</small></div>`}
 function carBar(){return`<div class="carbar">${gaugeH('Charisme',CAR.cha,'#ffc54d')}${gaugeH('Confiance',CAR.trust,'#4fd1a5')}<div class="cg cash"><span>Fortune</span><b>${CAR.cash.toFixed(1)} M€</b></div></div>`}
@@ -2353,7 +2353,7 @@ function ordersFor(c){const L=[];
  if(c.m&&c.m.st==='down'){const t=c.m,hs=crew.filter(o=>o!==t&&o.st!=='out'&&o.st!=='down');if(hs.length)L.push({l:'🆘 Envoyer quelqu’un',s:t.cuffed?'le/la libérer':'le/la relever',sub:()=>hs.map(h=>({l:h.def.name+' · '+Math.round(dst(h.x,h.y,t.x,t.y))+' m',t:h.def.name+' → secourir '+t.def.name,s:h.def.role,sub:()=>helpOpts(h,t)}))});return L}
  if(c.m){const m=c.m;if(m.st==='out'||m.st==='down')return L;
   if(m.ps==='halt'){const s=curStep(m);L.push({l:s?'Reprends le plan':'Plan terminé',s:s?'Étape '+(m.pi+1)+' : '+actN(m.id,s.a):'',f:()=>{if(!s)return;said(m.id,'Reprends le plan.');planResume(m);reply(m,'OK, je reprends : '+actN(m.id,s.a).toLowerCase()+'.',.5)}})}
-  if(m.wait==='door'&&m.waitD){const dd=m.waitD;doorHelpers(dd,m).slice(0,3).forEach(h=>{const sp=isSpec(h,dd.t),md=doorMethod(h,dd);L.push({l:'🔑 '+h.def.name+' vient ouvrir',s:(sp?h.def.role:md.l+' · lent')+' · '+Math.round(dst(h.x,h.y,dd.x,dd.y))+' m',hot:1,f:()=>{send(h,'Va ouvrir la porte où attend '+m.def.name+' ('+zoneName(dd.x,dd.y)+').',{k:'go',x:dd.x+.5,y:dd.y+.5,lab:'la porte'});said(m.id,'J’envoie '+h.def.name+' t’ouvrir. Attends-le/la.');reply(m,'OK, j’attends '+h.def.name+'.',.5)}})})}
+  if(m.wait==='door'&&m.waitD){const dd=m.waitD;doorHelpers(dd,m).slice(0,3).forEach(h=>{const sp=isSpec(h,dd.t),md=doorMethod(h,dd);L.push({l:'🔑 '+h.def.name+' vient ouvrir',s:(sp?h.def.role:md.l+' · lent')+' · '+Math.round(dst(h.x,h.y,dd.x,dd.y))+' m',hot:1,f:()=>{if(send(h,'Va ouvrir la porte où attend '+m.def.name+' ('+zoneName(dd.x,dd.y)+').',{k:'go',x:dd.x+.5,y:dd.y+.5,lab:'la porte'})!==false){h.helpDoor={d:dd,m};h.force=1}said(m.id,'J’envoie '+h.def.name+' t’ouvrir. Attends-le/la.');reply(m,'OK, j’attends '+h.def.name+'.',.5)}})})}
   if(m.wait==='laser'){activeCrew().filter(h=>h!==m).sort((a,b)=>dst(a.x,a.y,BREAKER.x,BREAKER.y)-dst(b.x,b.y,BREAKER.x,BREAKER.y)).slice(0,2).forEach(h=>{if(G.powerCd>0||G.alarm)return;L.push({l:'⚡ '+h.def.name+' coupe le courant',s:Math.round(dst(h.x,h.y,BREAKER.x,BREAKER.y))+' m du disjoncteur',hot:1,f:()=>{send(h,'Va couper le courant : '+m.def.name+' est bloqué·e par les lasers.',{k:'power'});said(m.id,h.def.name+' va couper le courant. Ne bouge pas.')}})});
    outs.filter(o=>o.task==='remote'&&G.camsHacked&&!(G.loopCd>0)).forEach(o=>L.push({l:'📹 '+o.def.name+' lance une boucle vidéo',s:'coupe aussi les lasers 15 s',hot:1,f:()=>{outsideOrder(o,'loop');said(m.id,o.def.name+' lance la boucle. Fonce dès que les lasers tombent.')}}))}
   {const th=threatsTo(m);if(th.length){const g=th[0];koHelpers(m).filter(h=>!(h.ord&&h.ord.g===g)).slice(0,2).forEach(h=>L.push({l:'🎯 '+h.def.name+' neutralise le garde',s:h.def.role+' · '+Math.round(dst(h.x,h.y,g.x,g.y))+' m du garde',hot:1,f:()=>{send(h,'Va aider '+m.def.name+' : neutralise le garde qui l’a repéré·e.',{k:'ko',g});said(m.id,h.def.name+' arrive pour le garde. Ne bouge pas.')}}))}}
@@ -2387,7 +2387,7 @@ function ordersFor(c){const L=[];
   if(civs.some(v=>!v.tied&&!v.freed&&!v.fled&&!v.ally&&dst(v.x,v.y,m.x,m.y)<12))L.push({l:'Maîtriser les civils',f:()=>send(m,'Maîtrise les civils, ligote-les.',{k:'tie'})});
   if(hostList().some(v=>!v.asked)&&m.def.st[3]>=2)L.push({l:'Recruter un otage',s:'Charisme '+m.def.st[3],f:()=>send(m,'Essaie de rallier un otage à notre cause.',{k:'recruit'})});
   L.push({l:'Sortir par…',sub:()=>EXITS.map(e=>{const[ok,why]=exitState(e,m);return{l:e.n[0].toUpperCase()+e.n.slice(1)+(ok?'':' ✕'),s:ok?'':why,f:()=>send(m,'Sors par '+e.n+'.',{k:'exit',e})}})});
-  return L}
+  return groupOrders(m,L)}
  if(c.grp){const a=activeCrew();if(!a.length)return L;
   {const ch=guards.find(g=>g.chef&&!g.down&&!g.gone);if(ch&&G.moleIntel&&!G.badge&&!crew.some(o=>o.ord&&o.ord.k==='ko'&&o.ord.g===ch))L.push({l:'🎖 Qui part chercher le chef de la sécurité ?',s:'infos de '+TX.mole.n.split(' ')[0]+' · '+zoneName(ch.x,ch.y),hot:1,sub:()=>a.filter(o=>o.st!=='down').sort((x,y)=>dst(x.x,x.y,ch.x,ch.y)-dst(y.x,y.y,ch.x,ch.y)).map(o=>{const sk=['tank','snip','med'].includes(o.k)||o.def.st[2]>=4;return{l:o.def.name+(sk?' ✊':''),s:Math.round(dst(o.x,o.y,ch.x,ch.y))+' m · force '+o.def.st[2]+(sk?'':' · pas son métier'),f:()=>{send(o,'Le chef de la sécurité est '+(zoneName(ch.x,ch.y)==='couloir'?'dans le couloir':'en zone '+zoneName(ch.x,ch.y))+'. Trouve-le, neutralise-le, prends son badge.',{k:'ko',g:ch})}}})})}
   if(!G.sig)L.push({l:'📣 Signal ! On y va',s:'déclenche les étapes « au signal »',hot:1,f:()=>giveSignal()});
@@ -2411,7 +2411,7 @@ function ordersFor(c){const L=[];
  if(c.v)return allyOrders(c.v);
  return L}
 function grpAck(a){if(pausedAuto)setSpeed(lastSpd);a.slice(0,4).forEach((m,i)=>later(.6+i*.5+rnd()*.4,()=>{if(!G.msgs.all)G.msgs.all=[];G.msgs.all.push({w:'them',t:m.def.name+' : '+pick3(['Reçu.','Compris.','OK.','Ça marche.']),c:G.clock,col:m.def.col})}))}
-function send(m,txt,o){if(pausedAuto)setSpeed(lastSpd);if(m.plan)planHalt(m);said(m.id,txt);const ok=giveOrder(m,o);if(ok!==false&&(m.ord||m.st==='hide'||o.k==='stop'))reply(m,pick3(['Reçu.','Compris.','J’y vais.','OK patron.']),.6);phSub=null;tone(900,.03,'sine',.02);tone(1300,.04,'sine',.02)}
+function send(m,txt,o){if(pausedAuto)setSpeed(lastSpd);if(m.plan)planHalt(m);said(m.id,txt);const ok=giveOrder(m,o);if(ok!==false&&(m.ord||m.st==='hide'||o.k==='stop'))reply(m,pick3(['Reçu.','Compris.','J’y vais.','OK patron.']),.6);phSub=null;tone(900,.03,'sine',.02);tone(1300,.04,'sine',.02);return ok}
 
 /* ---------- téléphone ---------- */
 function renderPhone(force){const body=$('#phBody');if(!body||!G)return;
@@ -2613,6 +2613,30 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;frame++;
 
 roomInit();go('title');requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- ordres rangés par familles ---------- */
+const FAM=[['obj','🎯 Objectifs…'],['move','🧭 Se déplacer…'],['combat','⚔ Combat…'],['team','🤝 Équipe…'],['civ','👥 Civils et otages…'],['hack','💻 Piratage…']];
+const TOPRX=[/^💬/,/^🔓/,/^Force-la/,/^Tente de passer/,/^🔑/,/^⚡/,/^📹/,/^🎯 .* neutralise/,/^🆘/,/^Attends là/,/^Reprends le plan|^Plan terminé/,/^Calme-toi/];
+function famOf(l){if(TOPRX.some(r=>r.test(l)))return'top';if(/^🤝|^Calmer un équipier/.test(l))return'team';if(/^💻/.test(l))return'hack';if(/^⚔|^Neutraliser…|^🧍/.test(l))return'combat';
+ if(/^Aller à|^Se planquer|^Reprendre|^Stop|^Sortir par/.test(l))return'move';if(/^Maîtriser les civils|^Recruter/.test(l))return'civ';return'obj'}
+function groupOrders(m,L){const top=[],F={};
+ if(m.askKill){const a=m.askKill;top.push(...killAnswers(m,a))}
+ if(m.helpDoor){const{d,m:w}=m.helpDoor;if(canOpen(d)||w.st==='out'||w.st==='down'||w.wait!=='door')m.helpDoor=null;else top.push({l:'🔓 Ouvrir la porte pour '+w.def.name,s:(m.work&&m.work.door?m.work.l+' '+Math.floor(m.work.t/m.work.T*100)+' %':Math.round(dst(m.x,m.y,d.x+.5,d.y+.5))+' m · '+(isSpec(m,d.t)?m.def.role:'pas son métier, plus lent')),hot:1,f:()=>{if(m.work&&m.work.door){reply(m,'J’y suis, je m’en occupe.',.4);return}if(send(m,'Force cette porte, '+w.def.name+' t’attend.',{k:'go',x:d.x+.5,y:d.y+.5,lab:'la porte'})!==false){m.helpDoor={d,m:w};m.force=1}}})}
+ for(const it of L){const f=famOf(it.l);if(f==='top'){top.push(it);continue}
+  if(f==='hack'&&it.sub){(F.hack=F.hack||[]).push(...it.sub());continue}
+  if(f==='combat'&&/^⚔/.test(it.l)&&it.sub){(F.combat=F.combat||[]).push(...it.sub());continue}
+  (F[f]=F[f]||[]).push(it)}
+ const rank=l=>{const i=TOPRX.findIndex(r=>r.test(l));return i<0?99:i};top.sort((a,b)=>rank(a.l)-rank(b.l));
+ const out=[...top];
+ for(const[k,n]of FAM){const it=F[k];if(!it||!it.length)continue;const names=it.map(x=>x.l.replace(EMO,'').replace(/…$/,'').trim()).slice(0,3).join(' · ');
+  out.push({l:n,s:names.toLowerCase()+(it.length>3?' …':''),hot:it.some(x=>x.hot)?1:0,t:n.replace('…','')+' · '+m.def.name,sub:()=>{const r=ordersFor({id:m.id,def:m.def,m});const g=r.find(x=>x.l===n);return g&&g._it?g._it:it},_it:it})}
+ return out}
+function killAnswers(w,a){const by=a.by.def.name,t=a.t.def.name,done=t2=>{w.askKill=null;said(w.id,t2)};
+ return[{l:'💬 « Oui. '+t+' allait nous trahir. »',s:'franc · il/elle saura à quoi s’en tenir',hot:1,f:()=>{done('Oui. C’est moi qui l’ai ordonné. '+t+' allait nous trahir.');w.killOk=1;addStress(w,.15);reply(w,pick3(['…Compris. Je ferai pas de vagues.','D’accord. Mais je garde un œil sur toi.']),1)}},
+  {l:'💬 « Non. '+by+' a pété les plombs. »',s:'mensonge · charisme '+CAR.cha+' · risqué',f:()=>{done('Non ! Je n’ai jamais donné cet ordre. '+by+' a perdu les pédales.');const p=.25+CAR.cha/200+(w.def.st[3]<3?.1:0);
+   if(chance(p)){w.killOk=1;w.stress=Math.max(0,(w.stress||0)-.1);reply(w,'OK… je te crois. Mais je reste loin de '+by+'.',1)}else{w.distrust=1;addStress(w,.1);CAR.trust=Math.max(0,CAR.trust-3);saveCar&&saveCar();reply(w,'Tu mens. Je l’ai entendu te répondre « c’est fait ». Je m’en souviendrai.',1)}}},
+  {l:'💬 « Ça ne te regarde pas. Bosse. »',s:'intimidation · il/elle obéira, mais sous pression',f:()=>{done('Ça ne te regarde pas. Fais ton boulot.');if(tem(w.id)[2]>=2&&chance(.4)){w.distrust=1;addStress(w,.25);reply(w,'Me parle pas comme ça. Je suis pas ton chien.',1)}else{w.killOk=1;addStress(w,.2);reply(w,'…Bien, patron.',1)}}}]}
+
 }
 
 </script>
