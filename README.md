@@ -9,6 +9,6 @@ Ce dossier contient la version jouable du jeu, publiée avec GitHub Pages.
 
 Installer sur téléphone : ouvrir le lien, puis « Sur l'écran d'accueil » (iPhone, menu Partager) ou « Installer l'application » (Android, Chrome).
 
-Personnages 3D : modèles d'exemple de three.js (licences libres). Moteur 3D : three.js (licence MIT).
+Personnages 3D : modèles des exemples de three.js et de Ready Player Me. Moteur 3D : three.js (licence MIT).
 
-Tous droits réservés sur le texte, l'histoire et le jeu, sauf les éléments sous licence libre cités ci-dessus.
+Tous droits réservés sur le texte, l'histoire et le jeu, sauf les éléments tiers cités ci-dessus.
