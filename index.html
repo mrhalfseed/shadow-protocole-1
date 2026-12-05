@@ -497,6 +497,11 @@ body.inmenu .steps{margin:0 -20px 14px;padding:0 20px 4px}
  body.inmenu .t2b{padding:9px 12px}body.inmenu .t2b .ic{width:32px;height:32px}body.inmenu .t2b b{font-size:15px}
  .cover{height:64px}.snav{top:10px;width:36px;height:36px;font-size:24px;line-height:32px}.shead .big{width:72px;height:86px}.shead{margin-top:-30px}.sid{padding-top:30px}.sid b{font-size:20px}.srail .mini{width:36px;height:36px}}
 @media (orientation:portrait) and (max-width:480px){body.inmenu #screen{padding:12px 14px 0}body.inmenu .nav{margin:16px -14px 0;padding:10px 14px 10px}body.inmenu .steps{margin:0 -14px 10px;padding:0 14px 4px}}
+
+.pend{display:flex;flex-direction:column;gap:2px;width:calc(100% - 16px);margin:4px 8px 8px;padding:10px 12px;border:1px solid #ff5a5f;border-radius:12px;background:rgba(255,90,95,.14);color:#ffd9da;text-align:left;font-family:inherit;cursor:pointer;animation:pendP 1.6s ease-in-out infinite}
+.pend b{font-size:14px;color:#fff}.pend small{font-size:12px;line-height:1.35;color:#ffc9cb}@keyframes pendP{50%{background:rgba(255,90,95,.26)}}
+.chN{border:0;border-radius:999px;padding:9px 14px;font:700 13px Inter;background:#ff5a5f;color:#fff;cursor:pointer;white-space:nowrap}.chN span{font-weight:600}
+@media (max-width:700px){.chN span{display:none}.chN{padding:7px 10px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -2419,8 +2424,8 @@ function renderPhone(force){const body=$('#phBody');if(!body||!G)return;
  if(!force&&lastSig.ph===sig)return;lastSig.ph=sig;
  $('#phTime').textContent=clk(G.clock).slice(3);
  if(!phSel){$('#chat').hidden=true;desk.classList.remove('chatting');pipCtx=null}
- {const L=contacts().sort((a,b)=>(G.order.indexOf(a.id)+1||99)-(G.order.indexOf(b.id)+1||99));
-  body.innerHTML=`<div class="phH">Messages<small>Touche un contact : la conversation s’ouvre en grand.</small></div><div class="clist">${L.map(c=>{const ms=G.msgs[c.id]||[],last=ms[ms.length-1],u=G.unread[c.id]||0,m=c.m,st=m?m.st:'',hp=m?m.hp/m.max:0,dz=m&&st!=='out'&&inDanger(m);
+ {const PD=pendingList(),L=contacts().sort((a,b)=>((b.m&&pendingOf(b.m)?1:0)-(a.m&&pendingOf(a.m)?1:0))||(G.order.indexOf(a.id)+1||99)-(G.order.indexOf(b.id)+1||99));
+  body.innerHTML=`<div class="phH">Messages<small>Touche un contact : la conversation s’ouvre en grand.</small></div>${PD.length?`<button class="pend" data-c="${PD[0].id}"><b>⚠ ${PD.length} en attente de ta décision</b><small>${PD.map(m=>esc(m.def.name)+' : '+pendingOf(m)).join(' · ')}</small></button>`:''}<div class="clist">${L.map(c=>{const ms=G.msgs[c.id]||[],last=ms[ms.length-1],u=G.unread[c.id]||0,m=c.m,st=m?m.st:'',hp=m?m.hp/m.max:0,dz=m&&st!=='out'&&inDanger(m);
    return`<button class="crow ${u?'unr':''} ${st==='down'?'down':''}" data-c="${c.id}" style="--c:${c.def.col}">${avatarOf(c)}<span class="cn"><b>${dz?'<i class="dz">⚠ </i>':''}${esc(c.def.name)}</b><small>${esc(statusOf(c))}</small>${m&&st!=='out'?`<span class="hpb" style="--v:${hp.toFixed(2)};--g:${hp<.4?'#ff5a5f':'#2fd08a'}"></span>`:''}<i>${last?esc((last.w==='me'?'Vous : ':'')+last.t):''}</i></span>${u?`<em>${u}</em>`:''}</button>`}).join('')}</div>`;
   body.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ac();phSel=b.dataset.c;phSub=null;G.unread[phSel]=0;const c=contacts().find(c=>c.id===phSel);if(c&&c.m&&c.m.st!=='out'){follow=c.m;const f=bestFeedFor(c.m);if(f>=0)feedI=f}renderPhone(true)});if(!phSel||callOn){$('#chat').hidden=true;desk.classList.remove('chatting');return}}
  const c=contacts().find(c=>c.id===phSel);if(!c){phSel=null;return renderPhone(true)}G.unread[phSel]=0;renderChat(c)}
@@ -2436,7 +2441,7 @@ function renderChat(c){const ch=$('#chat');ch.hidden=false;desk.classList.add('c
  const pipB=cls=>`<button class="pip ${cls}" data-pip title="Revenir aux caméras"><canvas width="320" height="180"></canvas><span>${G.camsHacked?'CAM '+String(feedI+1).padStart(2,'0')+' · '+esc(FEEDS[feedI].n):'AUCUN SIGNAL'}</span></button>`;
  const gauge=(n,v,col)=>`<span class="gg"><em>${n}</em><i style="--v:${v/100};--g:${col}"></i><b>${v} %</b></span>`;
  const T=m?tem(m.id):null;
- ch.innerHTML=`<header class="chH" style="--c:${c.def.col}"><button class="bk" data-bk aria-label="Retour au bureau">‹<span> Bureau</span></button>${avatarOf(c,'cav')}<button class="nv" data-nv="-1" aria-label="Contact précédent">‹</button><button class="nv" data-nv="1" aria-label="Contact suivant">›</button><span class="cwho"><b>${th?'<span class="dz2">⚠ </span>':''}${esc(c.def.name)}</b><small>${esc(statusOf(c))}</small></span>${pipB('ph')}<button class="chP ${G.speed===0?'on':''}" data-cp>${G.speed===0?'▶ Reprendre':'❚❚ Pause'}</button></header>
+ ch.innerHTML=`<header class="chH" style="--c:${c.def.col}"><button class="bk" data-bk aria-label="Retour au bureau">‹<span> Bureau</span></button>${avatarOf(c,'cav')}<button class="nv" data-nv="-1" aria-label="Contact précédent">‹</button><button class="nv" data-nv="1" aria-label="Contact suivant">›</button><span class="cwho"><b>${th?'<span class="dz2">⚠ </span>':''}${esc(c.def.name)}</b><small>${esc(statusOf(c))}</small></span>${(()=>{const P=pendingList().filter(x=>x.id!==c.id);return P.length?`<button class="chN" data-c="${P[0].id}" title="Décision suivante">⏭ ${P.length}<span> ${esc(P[0].def.name)}</span></button>`:''})()}${pipB('ph')}<button class="chP ${G.speed===0?'on':''}" data-cp>${G.speed===0?'▶ Reprendre':'❚❚ Pause'}</button></header>
  <nav class="chS" id="chS">${L.map(x=>{const u=G.unread[x.id]||0,st=x.m?x.m.st:'',dz=x.m&&st!=='out'&&inDanger(x.m);return`<button class="sv ${x.id===c.id?'on':''} ${dz?'dz':''} ${st==='down'||st==='out'?'off':''}" data-c="${x.id}" style="--c:${x.def.col}">${avatarOf(x,'sav')}${u?`<em>${u}</em>`:''}<span>${esc(x.grp?'Équipe':x.def.name.replace(/^Le /,''))}</span></button>`}).join('')}</nav>
  <div class="chM">
   <aside class="chL"><div class="chLh">Discussions</div>${L.map(x=>{const u=G.unread[x.id]||0,st=x.m?x.m.st:'',dz=x.m&&st!=='out'&&inDanger(x.m),ls=(G.msgs[x.id]||[]).slice(-1)[0];return`<button class="cl ${x.id===c.id?'on':''} ${st==='down'||st==='out'?'off':''}" data-c="${x.id}" style="--c:${x.def.col}">${avatarOf(x,'mini')}<span><b>${dz?'<i class="dz">⚠ </i>':''}${esc(x.def.name)}</b><small>${esc(ls?(ls.w==='me'?'Vous : ':'')+ls.t:statusOf(x))}</small></span>${u?`<em>${u}</em>`:''}</button>`}).join('')}</aside>
@@ -2627,9 +2632,10 @@ function groupOrders(m,L){const top=[],F={};
   if(f==='combat'&&/^⚔/.test(it.l)&&it.sub){(F.combat=F.combat||[]).push(...it.sub());continue}
   (F[f]=F[f]||[]).push(it)}
  const rank=l=>{const i=TOPRX.findIndex(r=>r.test(l));return i<0?99:i};top.sort((a,b)=>rank(a.l)-rank(b.l));
+ const sg=suggestFor(m,F).filter(x=>!top.some(t=>t.l===x.l)).slice(0,top.length>2?1:2).map(x=>({...x,hot:1,s:'conseillé'+(x.s?' · '+x.s:'')}));top.push(...sg);
  const out=[...top];
  for(const[k,n]of FAM){const it=F[k];if(!it||!it.length)continue;const names=it.map(x=>x.l.replace(EMO,'').replace(/…$/,'').trim()).slice(0,3).join(' · ');
-  out.push({l:n,s:names.toLowerCase()+(it.length>3?' …':''),hot:it.some(x=>x.hot)?1:0,t:n.replace('…','')+' · '+m.def.name,sub:()=>{const r=ordersFor({id:m.id,def:m.def,m});const g=r.find(x=>x.l===n);return g&&g._it?g._it:it},_it:it})}
+  out.push({l:n,s:names.toLowerCase()+(it.length>3?' …':''),hot:(k!=='combat'||G.alarm||threatsTo(m).length)&&it.some(x=>x.hot)?1:0,t:n.replace('…','')+' · '+m.def.name,sub:()=>{const r=ordersFor({id:m.id,def:m.def,m});const g=r.find(x=>x.l===n);return g&&g._it?g._it:it},_it:it})}
  return out}
 function killAnswers(w,a){const by=a.by.def.name,t=a.t.def.name,done=t2=>{w.askKill=null;said(w.id,t2)};
  return[{l:'💬 « Oui. '+t+' allait nous trahir. »',s:'franc · il/elle saura à quoi s’en tenir',hot:1,f:()=>{done('Oui. C’est moi qui l’ai ordonné. '+t+' allait nous trahir.');w.killOk=1;addStress(w,.15);reply(w,pick3(['…Compris. Je ferai pas de vagues.','D’accord. Mais je garde un œil sur toi.']),1)}},
@@ -2637,6 +2643,21 @@ function killAnswers(w,a){const by=a.by.def.name,t=a.t.def.name,done=t2=>{w.askK
    if(chance(p)){w.killOk=1;w.stress=Math.max(0,(w.stress||0)-.1);reply(w,'OK… je te crois. Mais je reste loin de '+by+'.',1)}else{w.distrust=1;addStress(w,.1);CAR.trust=Math.max(0,CAR.trust-3);saveCar&&saveCar();reply(w,'Tu mens. Je l’ai entendu te répondre « c’est fait ». Je m’en souviendrai.',1)}}},
   {l:'💬 « Ça ne te regarde pas. Bosse. »',s:'intimidation · il/elle obéira, mais sous pression',f:()=>{done('Ça ne te regarde pas. Fais ton boulot.');if(tem(w.id)[2]>=2&&chance(.4)){w.distrust=1;addStress(w,.25);reply(w,'Me parle pas comme ça. Je suis pas ton chien.',1)}else{w.killOk=1;addStress(w,.2);reply(w,'…Bien, patron.',1)}}}]}
 
+
+/* ---------- aide à la décision : qui attend, quoi faire ensuite ---------- */
+function pendingOf(m){if(!m||m.st==='out'||m.st==='down'||m.dead)return'';if(m.askKill)return'te pose une question';if(m.wait==='door')return'bloqué·e à une porte';if(m.wait==='laser')return'bloqué·e par des lasers';if(threatsTo(m).length)return'repéré·e par un garde';if(m.ord&&m.ord.k==='abuse')return's’en prend à un otage';return''}
+function pendingList(){return activeCrew().filter(m=>pendingOf(m))}
+function suggestFor(m,F){const pick=(f,rx)=>(F[f]||[]).find(x=>rx.test(x.l)),S2=[],add=x=>{if(x&&!S2.includes(x))S2.push(x)};const busy=m.work||(m.path&&m.path.length);
+ const tech=m.k==='hack'||m.def.st[0]>=4,bag=(m.bag.gold||0)+(m.bag.bonds||0);
+ if(bag>0&&(!pallets.some(p=>!p.taken&&!p.by)||G.alarm))add(pick('move',/^Sortir par/));
+ if(!busy&&!m.wait){if(!G.camsHacked&&tech)add(pick('obj',/Pirater les caméras/));
+  if(G.moleIntel&&!G.badge&&(['tank','snip','med'].includes(m.k)||m.def.st[2]>=4))add(pick('obj',/Traquer le chef/));
+  if(!G.server&&(tech||G.badge))add(pick('obj',/verrou temporel/));
+  if(G.server&&!G.vault)add(pick('obj',/chambre forte/));
+  if(G.vault)add(pick('obj',/Charger le butin/));
+  if(!G.alarm&&(m.k==='infil'||m.k==='tank'))add(pick('obj',/Couper le courant/));
+  if(G.alarm&&(m.k==='tank'||m.def.st[2]>=4))add(pick('civ',/Maîtriser les civils/));}
+ return S2}
 }
 
 </script>
